@@ -16,10 +16,12 @@
 
 <style>
   html, body { margin: 0; height: 100%; background: #1a0c08; }
-  /* 화면 높이에 꼭 맞춘다: 전화기마다 화면 길이가 달라도 아래에 빈자리가 생기지 않는다 */
+  /* 화면 높이에 꼭 맞춘다. 그림은 자르지 않고 통째로 보이고, 남는 자리는 같은 그림을 흐리게 깔아 채운다 */
   .card { position: relative; height: 100vh; height: 100dvh; max-width: 560px; margin: 0 auto; overflow: hidden; }
-  .bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; display: block; }
-  .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 60%; background: linear-gradient(rgba(26,12,8,0), rgba(26,12,8,.9)); }
+  .blur { position: absolute; left: -6%; top: -6%; width: 112%; height: 112%; object-fit: cover; filter: blur(22px) brightness(.45); }
+  .bg { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block;
+        -webkit-mask-image: linear-gradient(#000 84%, transparent 100%); mask-image: linear-gradient(#000 84%, transparent 100%); }
+  .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 45%; background: linear-gradient(rgba(26,12,8,0), rgba(26,12,8,.85)); }
   .txt { position: absolute; left: 0; right: 0; bottom: 4%; }
   .txt img { width: 100%; display: block; }
   /* 단추 자리에만 겹쳐 놓은 투명한 누름 자리 */
@@ -30,6 +32,7 @@
 
 <!-- 그림은 눌러도 아무 일이 없고, 단추 자리만 유튜브로 간다 -->
 <div class="card">
+  <img class="blur" src="seol-bg.jpg" alt="">
   <img class="bg" src="seol-bg.jpg" alt="">
   <div class="shade"></div>
   <div class="txt">
