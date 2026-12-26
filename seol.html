@@ -15,19 +15,27 @@
 <meta property="og:type" content="website">
 
 <style>
-  html, body { margin: 0; background: #1a0c08; }
-  .card { position: relative; max-width: 560px; margin: 0 auto; }
-  .card img { width: 100%; display: block; }
-  /* 그림 속 붉은 단추 자리에만 겹쳐 놓은 투명한 누름 자리 */
-  .card a { position: absolute; left: 19.8%; width: 60.4%; top: 89.7%; height: 8.9%; }
+  html, body { margin: 0; height: 100%; background: #1a0c08; }
+  /* 화면 높이에 꼭 맞춘다: 전화기마다 화면 길이가 달라도 아래에 빈자리가 생기지 않는다 */
+  .card { position: relative; height: 100vh; height: 100dvh; max-width: 560px; margin: 0 auto; overflow: hidden; }
+  .bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; display: block; }
+  .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 60%; background: linear-gradient(rgba(26,12,8,0), rgba(26,12,8,.9)); }
+  .txt { position: absolute; left: 0; right: 0; bottom: 4%; }
+  .txt img { width: 100%; display: block; }
+  /* 단추 자리에만 겹쳐 놓은 투명한 누름 자리 */
+  .txt a { position: absolute; left: 19.8%; width: 60.4%; top: 69.4%; height: 26.4%; }
 </style>
 </head>
 <body>
 
-<!-- 그림은 눌러도 아무 일이 없고, 붉은 단추 자리만 유튜브로 간다 -->
+<!-- 그림은 눌러도 아무 일이 없고, 단추 자리만 유튜브로 간다 -->
 <div class="card">
-  <img src="seol-tall2.jpg" alt="새해 복 많이 받으세요">
-  <a id="btn" href="#" aria-label="이야기 영상 바로가기"></a>
+  <img class="bg" src="seol-bg.jpg" alt="">
+  <div class="shade"></div>
+  <div class="txt">
+    <img src="seol-txt.png" alt="새해 복 많이 받으세요 - 이야기 영상 바로가기">
+    <a id="btn" href="#" aria-label="이야기 영상 바로가기"></a>
+  </div>
 </div>
 
 <script>
