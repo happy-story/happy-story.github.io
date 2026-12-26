@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- 카톡 말풍선에 뜨는 제목 · 작은 글씨 · 그림 -->
+<title>새해 복 많이 받으세요</title>
+<meta property="og:title" content="새해 복 많이 받으세요">
+<meta property="og:description" content="이야기 영상 바로가기 ▶">
+<meta property="og:image" content="https://happy-story.github.io/seol.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="800">
+<meta property="og:url" content="https://happy-story.github.io/seol.html">
+<meta property="og:type" content="website">
+
+<style>
+  html, body { margin: 0; background: #0d1430; font-family: sans-serif; text-align: center; }
+  a { display: block; max-width: 560px; margin: 0 auto; }
+  img { width: 100%; display: block; }
+</style>
+</head>
+<body>
+
+<!-- 자동으로 넘어가지 않는 전화기에서만 보이는 화면: 그림 전체가 누르는 자리 -->
+<a id="btn" href="#"><img src="seol-tall.jpg" alt="새해 복 많이 받으세요 - 이야기 영상 바로가기"></a>
+
+<script>
+  // ★ 고칠 곳은 여기 한 줄: 인사를 누른 분에게 보여 줄 유튜브 주소(영상 또는 채널)를 통째로 붙여 넣습니다.
+  var DEST = "https://www.youtube.com/";
+
+  var rest = DEST.replace(/^https?:\/\//, "");
+  var ua = navigator.userAgent;
+
+  function go() {
+    if (/Android/i.test(ua)) {
+      // 안드로이드: 유튜브 앱을 바로 열고, 앱이 없으면 웹 유튜브로
+      location.href = "intent://" + rest +
+        "#Intent;scheme=https;package=com.google.android.youtube;" +
+        "S.browser_fallback_url=" + encodeURIComponent(DEST) + ";end";
+    } else if (/iPhone|iPad|iPod/i.test(ua)) {
+      // 아이폰: 유튜브 앱을 먼저 불러 보고, 1.5초 안에 안 열리면 웹 유튜브로
+      location.href = "youtube://" + rest;
+      setTimeout(function () { if (!document.hidden) location.href = DEST; }, 1500);
+    } else {
+      location.replace(DEST);
+    }
+    return false;
+  }
+
+  document.getElementById("btn").href = DEST;
+  document.getElementById("btn").onclick = go;
+  go();
+</script>
+</body>
+</html>
