@@ -3,69 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
-<!-- 카톡 말풍선: 그림(글씨 없음) + 제목 한 줄. 작은 글씨 자리는 보이지 않는 글자로 가린다 -->
 <title>새해 복 많이 받으세요</title>
 <meta property="og:title" content="새해에도 건강하시고 복 많이 받으세요">
-<meta property="og:description" content="ㅤ">
+<meta property="og:description" content="&#12644;">
 <meta property="og:image" content="https://happy-story.github.io/seol4.jpg">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="800">
 <meta property="og:url" content="https://happy-story.github.io/seol.html">
 <meta property="og:type" content="website">
-
 <style>
-  html, body { margin: 0; height: 100%; background: #1a0c08; }
-  /* 화면 높이에 꼭 맞춘다. 그림은 자르지 않고 통째로 보이고, 남는 자리는 같은 그림을 흐리게 깔아 채운다 */
-  .card { position: relative; height: 100vh; height: 100dvh; max-width: 560px; margin: 0 auto; overflow: hidden; }
-  .blur { position: absolute; left: -6%; top: -6%; width: 112%; height: 112%; object-fit: cover; filter: blur(22px) brightness(.45); }
-  .bg { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block;
-        -webkit-mask-image: linear-gradient(#000 84%, transparent 100%); mask-image: linear-gradient(#000 84%, transparent 100%); }
-  .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 45%; background: linear-gradient(rgba(26,12,8,0), rgba(26,12,8,.85)); }
-  .txt { position: absolute; left: 0; right: 0; bottom: 4%; }
-  .txt img { width: 100%; display: block; }
-  /* 단추 자리에만 겹쳐 놓은 투명한 누름 자리 */
-  .txt a { position: absolute; left: 19.8%; width: 60.4%; top: 69.4%; height: 26.4%; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #24110a; color: #fffcf4; font-family: sans-serif; }
+  .page { position: relative; min-height: 100vh; min-height: 100dvh; max-width: 560px; margin: 0 auto; overflow: hidden;
+          display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 16px 0 22px; }
+  .blur { position: absolute; left: -6%; top: -6%; width: 112%; height: 112%; object-fit: cover; filter: blur(24px) brightness(.38); }
+  .film, h1, .btns, #msg { position: relative; }
+  .film video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; object-fit: contain; }
+  #play { position: absolute; inset: 0; width: 100%; border: 0; background: rgba(20,10,6,.18); display: flex; align-items: center; justify-content: center; }
+  #play span { min-width: 92px; height: 92px; padding: 0 26px; border-radius: 46px; border: 4px solid #fffcf4; background: rgba(20,10,6,.68);
+               color: #fffcf4; font: bold 24px/84px sans-serif; text-align: center; }
+  h1 { margin: 0; text-align: center; font-size: 30px; line-height: 1.4; text-shadow: 0 2px 8px #000; }
+  h1 b { color: #fadc96; }
+  .btns { display: flex; flex-direction: column; gap: 14px; padding: 0 16px; }
+  .btns a, .btns button { display: block; width: 100%; border: 0; border-radius: 16px; padding: 20px 8px; font: bold 25px sans-serif; text-align: center; text-decoration: none; }
+  #story { background: #b8321c; color: #fffcf4; border: 3px solid #fadc96; }
+  #send { background: #fee500; color: #191600; }
+  /* 인사 영상이 끝나면 이야기 듣기가 커진다 */
+  .ended #story { padding: 32px 8px; font-size: 30px; box-shadow: 0 0 0 6px rgba(250,220,150,.35); }
+  #msg { margin: 0; padding: 10px; background: #fff; color: #a3301a; font-size: 18px; text-align: center; }
+  #msg:empty { display: none; }
 </style>
 </head>
 <body>
-
-<!-- 그림은 눌러도 아무 일이 없고, 단추 자리만 유튜브로 간다 -->
-<div class="card">
-  <img class="blur" src="seol-bg.jpg" alt="">
-  <img class="bg" src="seol-bg.jpg" alt="">
-  <div class="shade"></div>
-  <div class="txt">
-    <img src="seol-txt.png" alt="새해 복 많이 받으세요 - 이야기 영상 바로가기">
-    <a id="btn" href="#" aria-label="이야기 영상 바로가기"></a>
+<div class="page" id="page">
+  <img class="blur" src="seol-poster1.jpg" alt="">
+  <div class="film">
+    <video id="v" src="seol-v1.mp4" poster="seol-poster1.jpg" playsinline preload="metadata"></video>
+    <button id="play" type="button" aria-label="인사 영상 보기"><span id="mark">▶</span></button>
+  </div>
+  <h1>새해에도 건강하시고<br><b>복 많이 받으세요</b></h1>
+  <p id="msg" role="status"></p>
+  <div class="btns">
+    <a id="story" href="#">이야기 듣기</a>
+    <button id="send" type="button">카톡으로 보내기</button>
   </div>
 </div>
 
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js"></script>
 <script>
-  // ★ 고칠 곳은 여기 한 줄: 단추를 누른 분에게 보여 줄 유튜브 주소(영상 또는 채널)를 통째로 붙여 넣습니다.
-  var DEST = "https://www.youtube.com/";
+  // ★ 이야기 듣기를 누르면 갈 유튜브 주소(영상 또는 채널)
+  var DEST = "https://www.youtube.com/watch?v=j7Ch1WV9UmE";
 
-  var rest = DEST.replace(/^https?:\/\//, "");
-  var ua = navigator.userAgent;
+  // 인사를 바꿀 때 고칠 곳
+  var PAGE = "https://happy-story.github.io/seol.html";        // 이 화면의 주소
+  var IMG  = "https://happy-story.github.io/seol-card1.jpg";   // 카톡 말풍선에 뜨는 사진
+  var IMG_W = 1090, IMG_H = 1424;
+  var TEXT = "새해에도 건강하시고 복 많이 받으세요";
+  var KEY  = "754c73340903e1f85e6c81b5eb47713e";               // 카카오 JavaScript 키(공개용)
 
+  function $(id) { return document.getElementById(id); }
+  function say(t) { $("msg").textContent = t; }
+
+  // 1. 인사 영상
+  var v = $("v");
+  $("play").onclick = function () {
+    say("");
+    var p = v.play();
+    if (p && p.catch) p.catch(function () { say("영상을 열지 못했습니다. 한 번 더 눌러 주세요."); });
+  };
+  v.onplay = function () { $("play").style.display = "none"; v.controls = true; $("page").classList.remove("ended"); };
+  v.onended = function () {
+    v.controls = false; $("mark").textContent = "다시 보기";
+    $("play").style.display = "flex"; $("page").classList.add("ended");
+  };
+
+  // 2. 이야기 듣기 → 유튜브. 뒤로 가면 이 화면이 그대로 있다
   function go() {
+    v.pause();
+    var rest = DEST.replace(/^https?:\/\//, ""), ua = navigator.userAgent, t = Date.now();
     if (/Android/i.test(ua)) {
-      // 안드로이드: 유튜브 앱을 바로 열고, 앱이 없으면 웹 유튜브로
-      location.href = "intent://" + rest +
-        "#Intent;scheme=https;package=com.google.android.youtube;" +
+      location.href = "intent://" + rest + "#Intent;scheme=https;package=com.google.android.youtube;" +
         "S.browser_fallback_url=" + encodeURIComponent(DEST) + ";end";
     } else if (/iPhone|iPad|iPod/i.test(ua)) {
-      // 아이폰: 유튜브 앱을 먼저 불러 보고, 1.5초 안에 안 열리면 웹 유튜브로
       location.href = "youtube://" + rest;
-      setTimeout(function () { if (!document.hidden) location.href = DEST; }, 1500);
-    } else {
-      location.href = DEST;
-    }
+      setTimeout(function () { if (!document.hidden && Date.now() - t < 2500) location.href = DEST; }, 1500);
+    } else { location.href = DEST; }
     return false;
   }
+  $("story").href = DEST;
+  $("story").onclick = go;
 
-  document.getElementById("btn").href = DEST;
-  document.getElementById("btn").onclick = go;
+  // 3. 카톡으로 보내기 → 누가 보내도 똑같은 말풍선
+  try { Kakao.init(KEY); } catch (e) { say("준비 오류: " + (e.message || e)); }
+  $("send").onclick = function () {
+    function to(u) { return { mobileWebUrl: u, webUrl: u }; }
+    try {
+      Kakao.Share.sendDefault({
+        objectType: "feed",
+        content: { title: TEXT, imageUrl: IMG, imageWidth: IMG_W, imageHeight: IMG_H, link: to(PAGE) },
+        buttons: [
+          { title: "카톡 전달", link: to(PAGE) },
+          { title: "이야기 듣기", link: to(PAGE + "?go=1") }
+        ]
+      });
+    } catch (e) { say("보내기 오류: " + (e.message || e)); }
+  };
+
+  // 말풍선의 이야기 듣기로 들어온 사람은 바로 유튜브로. 돌아왔을 때 또 넘어가지 않게 표시를 지운다
+  if (/[?&]go=1/.test(location.search)) {
+    history.replaceState(null, "", location.pathname);
+    // 화면이 다 그려진 뒤에 넘긴다(돌아왔을 때 빈 화면이 되지 않게). 느려도 1.5초를 넘기지 않는다
+    var gone = false;
+    function once() { if (!gone) { gone = true; go(); } }
+    if (document.readyState === "complete") once();
+    else { window.addEventListener("load", function () { setTimeout(once, 0); }); setTimeout(once, 1500); }
+  }
 </script>
 </body>
 </html>
