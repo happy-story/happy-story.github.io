@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>날마다 새 인사</title>
-<meta property="og:title" content="날마다 새 인사 영상이 나옵니다">
+<title>오늘의 인사 영상</title>
+<meta property="og:title" content="내일 또 전달하면 새 영상이 나옵니다">
 <meta property="og:description" content="&#12644;">
 <meta property="og:image" content="https://happy-story.github.io/seol4.jpg">
 <meta property="og:image:width" content="1600">
@@ -31,6 +31,8 @@
   /* 인사 영상이 끝나면 이야기 단추가 커진다 */
   .fresh #play { background: none; }
   .fresh #play span { visibility: hidden; }
+  .quiet #play { background: none; padding: 22px 0 0; }
+  .quiet #play span { font-size: 22px; line-height: 50px; height: 50px; border-width: 3px; padding: 0 22px; }
   .ended #story { padding: 32px 8px; font-size: 30px; box-shadow: 0 0 0 6px rgba(250,220,150,.35); }
   #msg { margin: 0; padding: 10px; background: #fff; color: #a3301a; font-size: 18px; text-align: center; }
   #msg:empty { display: none; }
@@ -43,7 +45,7 @@
     <video id="v" playsinline preload="metadata"></video>
     <button id="play" type="button" aria-label="인사 영상 보기"><span id="mark">▶</span></button>
   </div>
-  <h1>날마다 새 인사<br><b>영상이 나옵니다</b></h1>
+  <h1>내일 또 전달하면<br><b>새 영상이 나옵니다</b></h1>
   <p id="msg" role="status"></p>
   <div class="btns">
     <a id="story" href="#">이야기 영상 보러 가기</a>
@@ -53,10 +55,11 @@
 
 <script>
 // 날마다 바뀌는 것은 여기에만 적습니다. 날짜가 없는 날은 가장 최근 것이 나옵니다.
-// 이름 하나에 영상(.mp4)과 사진(.jpg)이 한 벌입니다.
+// file 하나가 한 벌입니다: m○.mp4 인사 영상, m○.jpg 영상의 첫 사진, c○.jpg 카톡 말풍선 사진
+// text 는 말풍선 사진 아래의 글입니다. 그날에 맞게 씁니다. 설이면 설 인사
 var DAYS = {
-  "2026-12-28": "m1228",
-  "2026-12-29": "m1229"
+  "2026-12-28": { file: "1228", text: "오늘의 인사가 왔습니다" },
+  "2026-12-29": { file: "1229", text: "추운 날 따뜻하게 보내세요" }
 };
 // 이야기 영상 보러 가기를 누르면 갈 유튜브 주소
 var STORY = "https://www.youtube.com/watch?v=j7Ch1WV9UmE";
@@ -70,27 +73,31 @@ var STORY = "https://www.youtube.com/watch?v=j7Ch1WV9UmE";
   var D = DAYS[past.length ? past[past.length - 1] : keys[0]];
   var DEST = STORY;
   var PAGE = "https://happy-story.github.io/";
-  var IMG  = PAGE + D + ".jpg", IMG_W = 1280, IMG_H = 720;
-  var TEXT = "날마다 새 인사 영상이 나옵니다";                       // 말풍선 글(고정)
+  var IMG  = PAGE + "c" + D.file + ".jpg", IMG_W = 1280, IMG_H = 1130;
+  var TEXT = D.text;
   var KEY  = "754c73340903e1f85e6c81b5eb47713e";               // 카카오 JavaScript 키(공개용)
 
   function $(id) { return document.getElementById(id); }
   function say(t) { $("msg").textContent = t; }
 
+  var arrived = /[?&](go|send)=1/.test(location.search);   // 단추로 들어온 사람에게는 영상을 틀지 않는다
+
   // 1. 인사 영상
-  var v = $("v");
-  $("bg").src = v.poster = D + ".jpg";
-  v.src = D + ".mp4";
+  var v = $("v"), quiet = false;
+  $("bg").src = v.poster = "m" + D.file + ".jpg";
+  v.src = "m" + D.file + ".mp4";
   // 열어 둔 채 날이 바뀌면 새 인사로
   document.addEventListener("visibilitychange", function () { if (!document.hidden && kst() !== today) location.reload(); });
   $("play").onclick = function () {
     say("");
+    if (quiet) { quiet = false; v.muted = false; v.currentTime = 0; $("page").classList.remove("quiet"); shown(); }
     var p = v.play();
     if (p && p.catch) p.catch(function () { say("영상을 열지 못했습니다. 한 번 더 눌러 주세요."); });
   };
-  v.onplay = function () { $("play").style.display = "none"; v.controls = true; $("page").classList.remove("ended", "fresh"); };
+  function shown() { $("play").style.display = "none"; v.controls = true; }
+  v.onplay = function () { $("page").classList.remove("ended", "fresh"); if (!quiet) shown(); };
   v.onended = function () {
-    v.controls = false; $("mark").textContent = "다시 보기";
+    $("page").classList.remove("quiet"); v.controls = false; $("mark").textContent = "다시 보기";
     $("play").style.display = "flex"; $("page").classList.add("ended");
   };
 
@@ -119,7 +126,7 @@ var STORY = "https://www.youtube.com/watch?v=j7Ch1WV9UmE";
         objectType: "feed",
         content: { title: TEXT, imageUrl: IMG, imageWidth: IMG_W, imageHeight: IMG_H, link: to(PAGE) },
         buttons: [
-          { title: "이야기 보기", link: to(PAGE + "?go=1") },
+          { title: "이야기 영상", link: to(PAGE + "?go=1") },
           { title: "친구에게 전달", link: to(PAGE + "?send=1") }
         ]
       });
@@ -128,7 +135,7 @@ var STORY = "https://www.youtube.com/watch?v=j7Ch1WV9UmE";
   $("send").onclick = send;
 
 
-  // 말풍선의 이야기 보기로 들어온 사람은 바로 유튜브로. 돌아왔을 때 또 넘어가지 않게 표시를 지운다
+  // 말풍선의 이야기 영상으로 들어온 사람은 바로 유튜브로. 돌아왔을 때 또 넘어가지 않게 표시를 지운다
   if (/[?&]go=1/.test(location.search)) {
     history.replaceState(null, "", location.pathname);
     // 화면이 다 그려진 뒤에 넘긴다(돌아왔을 때 빈 화면이 되지 않게). 느려도 1.5초를 넘기지 않는다
@@ -141,6 +148,14 @@ var STORY = "https://www.youtube.com/watch?v=j7Ch1WV9UmE";
   if (/[?&]send=1/.test(location.search)) {
     history.replaceState(null, "", location.pathname);
     window.addEventListener("load", function () { setTimeout(send, 300); });
+  }
+  // 말풍선의 그림을 누르고 들어오면 바로 재생한다. 전화기가 소리를 막으면 소리 없이 틀고 「눌러서 소리 듣기」를 띄운다
+  if (!arrived) {
+    var a = v.play();
+    if (a && a.catch) a.catch(function () {
+      quiet = true; v.muted = true; $("mark").textContent = "눌러서 소리 듣기"; $("page").classList.add("quiet");
+      v.play().catch(function () { quiet = false; v.muted = false; $("mark").textContent = "▶"; $("page").classList.remove("quiet"); $("page").classList.add("fresh"); });
+    });
   }
 </script>
 </body>
