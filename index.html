@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오늘의 인사 영상</title>
-<meta property="og:title" content="내일 또 전달하면 새 영상이 나옵니다">
+<meta property="og:title" content="오늘도 건강하고 행복하세요">
 <meta property="og:description" content="&#12644;">
 <meta property="og:image" content="https://happy-story.github.io/seol4.jpg">
 <meta property="og:image:width" content="1600">
@@ -55,11 +55,10 @@
 
 <script>
 // 날마다 바뀌는 것은 여기에만 적습니다. 날짜가 없는 날은 가장 최근 것이 나옵니다.
-// file 하나가 한 벌입니다: m○.mp4 인사 영상, m○.jpg 영상의 첫 사진, c○.jpg 카톡 말풍선 사진
-// text 는 말풍선 사진 아래의 글입니다. 그날에 맞게 씁니다. 설이면 설 인사
+// 하루에 한 벌입니다: m○.mp4 인사 영상, m○.jpg 영상의 첫 사진, k○.jpg 카톡 첫 화면 사진(그날의 인사말이 들어 있음)
 var DAYS = {
-  "2026-12-28": { file: "1228", text: "오늘의 인사가 왔습니다" },
-  "2026-12-29": { file: "1229", text: "추운 날 따뜻하게 보내세요" }
+  "2026-12-28": "1228",
+  "2026-12-29": "1229"
 };
 // 이야기 영상 보러 가기를 누르면 갈 유튜브 주소
 var STORY = "https://www.youtube.com/watch?v=j7Ch1WV9UmE";
@@ -73,8 +72,7 @@ var STORY = "https://www.youtube.com/watch?v=j7Ch1WV9UmE";
   var D = DAYS[past.length ? past[past.length - 1] : keys[0]];
   var DEST = STORY;
   var PAGE = "https://happy-story.github.io/";
-  var IMG  = PAGE + "c" + D.file + ".jpg", IMG_W = 1280, IMG_H = 1130;
-  var TEXT = D.text;
+  var IMG  = PAGE + "k" + D + ".jpg", IMG_W = 1280, IMG_H = 1130;
   var KEY  = "754c73340903e1f85e6c81b5eb47713e";               // 카카오 JavaScript 키(공개용)
 
   function $(id) { return document.getElementById(id); }
@@ -84,8 +82,8 @@ var STORY = "https://www.youtube.com/watch?v=j7Ch1WV9UmE";
 
   // 1. 인사 영상
   var v = $("v"), quiet = false;
-  $("bg").src = v.poster = "m" + D.file + ".jpg";
-  v.src = "m" + D.file + ".mp4";
+  $("bg").src = v.poster = "m" + D + ".jpg";
+  v.src = "m" + D + ".mp4";
   // 열어 둔 채 날이 바뀌면 새 인사로
   document.addEventListener("visibilitychange", function () { if (!document.hidden && kst() !== today) location.reload(); });
   $("play").onclick = function () {
@@ -124,18 +122,15 @@ var STORY = "https://www.youtube.com/watch?v=j7Ch1WV9UmE";
     try {
       Kakao.Share.sendDefault({
         objectType: "feed",
-        content: { title: TEXT, imageUrl: IMG, imageWidth: IMG_W, imageHeight: IMG_H, link: to(PAGE) },
-        buttons: [
-          { title: "이야기 영상", link: to(PAGE + "?go=1") },
-          { title: "친구에게 전달", link: to(PAGE + "?send=1") }
-        ]
+        content: { imageUrl: IMG, imageWidth: IMG_W, imageHeight: IMG_H, link: to(PAGE) },
+        buttons: [ { title: "인사 영상 보러 가기", link: to(PAGE) } ]
       });
     } catch (e) { say("보내기 오류: " + (e.message || e)); }
   }
   $("send").onclick = send;
 
 
-  // 말풍선의 이야기 영상으로 들어온 사람은 바로 유튜브로. 돌아왔을 때 또 넘어가지 않게 표시를 지운다
+  // 예전 말풍선의 이야기 단추로 들어온 사람은 바로 유튜브로. 돌아왔을 때 또 넘어가지 않게 표시를 지운다
   if (/[?&]go=1/.test(location.search)) {
     history.replaceState(null, "", location.pathname);
     // 화면이 다 그려진 뒤에 넘긴다(돌아왔을 때 빈 화면이 되지 않게). 느려도 1.5초를 넘기지 않는다
@@ -144,7 +139,7 @@ var STORY = "https://www.youtube.com/watch?v=j7Ch1WV9UmE";
     if (document.readyState === "complete") once();
     else { window.addEventListener("load", function () { setTimeout(once, 0); }); setTimeout(once, 1500); }
   }
-  // 말풍선의 친구에게 전달로 들어온 사람에게는 친구 고르기를 저절로 띄워 본다. 막히면 노란 단추를 누르면 된다
+  // 예전 말풍선의 전달 단추로 들어온 사람에게는 친구 고르기를 저절로 띄워 본다. 막히면 노란 단추를 누르면 된다
   if (/[?&]send=1/.test(location.search)) {
     history.replaceState(null, "", location.pathname);
     window.addEventListener("load", function () { setTimeout(send, 300); });
