@@ -62,6 +62,8 @@ var DAYS = {
 };
 // 이야기 영상 보러 가기를 누르면 갈 유튜브 주소
 var STORY = "https://www.youtube.com/watch?v=j7Ch1WV9UmE";
+// 세는 곳: https://happy-story.goatcounter.com
+var COUNTER = "happy-story";
 </script>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js"></script>
 <script>
@@ -77,6 +79,17 @@ var STORY = "https://www.youtube.com/watch?v=j7Ch1WV9UmE";
 
   function $(id) { return document.getElementById(id); }
   function say(t) { $("msg").textContent = t; }
+
+  // 0. 세기. 누구인지는 모르고 횟수만 센다. 세는 일이 실패해도 화면은 그대로 움직인다
+  function keep(k, x) { try { if (x === undefined) return localStorage.getItem(k); localStorage.setItem(k, x); } catch (e) {} return null; }
+  function count(name) {
+    if (location.hostname !== "happy-story.github.io" || keep("me") === "1") return;
+    var u = "https://" + COUNTER + ".goatcounter.com/count?e=true&p=" + encodeURIComponent(name) + "&t=" + encodeURIComponent(name) + "&rnd=" + Math.random().toString(36).slice(2);
+    try { fetch(u, { mode: "no-cors", keepalive: true, credentials: "omit" }).catch(function () {}); } catch (e) { new Image().src = u; }
+  }
+  // ?me=1 로 한 번 열면 그 폰은 세지 않는다(대표의 폰). ?me=0 이면 다시 센다
+  var me = /[?&]me=([01])/.exec(location.search);
+  if (me) { keep("me", me[1]); say(me[1] === "1" ? "이제 이 폰은 세지 않습니다" : "이제 이 폰도 셉니다"); }
 
   var arrived = /[?&](go|send)=1/.test(location.search);   // 단추로 들어온 사람에게는 영상을 틀지 않는다
 
@@ -113,11 +126,12 @@ var STORY = "https://www.youtube.com/watch?v=j7Ch1WV9UmE";
     return false;
   }
   $("story").href = DEST;
-  $("story").onclick = go;
+  $("story").onclick = function () { count("5 이야기 영상을 누름"); return go(); };
 
   // 3. 친구에게 전달하기 → 누가 보내도 똑같은 말풍선
   try { Kakao.init(KEY); } catch (e) { say("준비 오류: " + (e.message || e)); }
   function send() {
+    count("4 친구에게 전달을 누름");
     function to(u) { return { mobileWebUrl: u, webUrl: u }; }
     try {
       Kakao.Share.sendDefault({
@@ -135,7 +149,7 @@ var STORY = "https://www.youtube.com/watch?v=j7Ch1WV9UmE";
     history.replaceState(null, "", location.pathname);
     // 화면이 다 그려진 뒤에 넘긴다(돌아왔을 때 빈 화면이 되지 않게). 느려도 1.5초를 넘기지 않는다
     var gone = false;
-    function once() { if (!gone) { gone = true; go(); } }
+    function once() { if (!gone) { gone = true; count("5 이야기 영상을 누름"); go(); } }
     if (document.readyState === "complete") once();
     else { window.addEventListener("load", function () { setTimeout(once, 0); }); setTimeout(once, 1500); }
   }
@@ -146,6 +160,13 @@ var STORY = "https://www.youtube.com/watch?v=j7Ch1WV9UmE";
   }
   // 말풍선의 그림을 누르고 들어오면 바로 재생한다. 전화기가 소리를 막으면 소리 없이 틀고 「눌러서 소리 듣기」를 띄운다
   if (!arrived) {
+    count("1 인사를 본 횟수");
+    var last = keep("day"), yesterday = new Date(Date.now() + 9 * 3600000 - 86400000).toISOString().slice(0, 10);
+    if (last !== today) {
+      count("2 인사를 본 폰");
+      if (last === yesterday) count("3 어제 보고 오늘 또 온 폰");
+      keep("day", today);
+    }
     var a = v.play();
     if (a && a.catch) a.catch(function () {
       quiet = true; v.muted = true; $("mark").textContent = "눌러서 소리 듣기"; $("page").classList.add("quiet");
